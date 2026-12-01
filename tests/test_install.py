@@ -72,15 +72,36 @@ class InstallerTests(unittest.TestCase):
                 self.subTest(profile=profile),
                 patch.object(installer, 'fetch', side_effect=AssertionError('network')),
                 patch.object(installer.subprocess, 'run', side_effect=AssertionError('process')),
+                contextlib.redirect_stdout(io.StringIO()) as output,
             ):
                 self.args.profile = profile
                 self.args.apply = False
                 self.args.only = list(installer.STEPS)
                 install = installer.Installer(self.args)
+                install.env.pop('STACK_DIR', None)
+                install.env.pop('XDG_DATA_HOME', None)
                 # Not the checkout's own identity, which exists on a configured machine.
                 install.identity = self.home / '.gitconfig.local'
                 self.assertEqual(install.execute(), 0)
                 self.assertEqual(list(self.home.iterdir()), [])
+                checkout = self.home / '.local/share/stack'
+                plan = output.getvalue()
+                self.assertIn(
+                    shlex.join(['git', 'clone', 'https://github.com/g-ongenae/stack.git', str(checkout)]), plan
+                )
+                self.assertIn(shlex.join(['python3', str(checkout / 'install.py'), '--target', 'both']), plan)
+
+    def test_stack_reuses_an_explicit_worktree(self):
+        checkout = self.home / 'my stack'
+        checkout.mkdir()
+        (checkout / '.git').write_text('gitdir: /path/to/stack/.git/worktrees/my-stack\n')
+        self.install.env['STACK_DIR'] = str(checkout)
+        self.install.env['XDG_DATA_HOME'] = str(self.home / 'data')
+
+        with patch.object(self.install, 'run') as run:
+            self.install.stack_skills()
+
+        run.assert_called_once_with('python3', checkout / 'install.py', '--target', 'both')
 
     def test_server_plan_excludes_desktop_and_daemon_install(self):
         native = self.install.profile['native']

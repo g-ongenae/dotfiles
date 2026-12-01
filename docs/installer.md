@@ -51,6 +51,15 @@ profile. It verifies the release's SHA-512 checksum and installs `agy` under
 `~/.local/bin`, without invoking upstream's shell-profile editing step. Run
 `agy` to start the CLI; agent sign-in remains a manual first-run step.
 
+The packages step installs [Stack](https://github.com/g-ongenae/stack) skills
+for Codex and Claude Code on every profile. It clones Stack into
+`${XDG_DATA_HOME:-$HOME/.local/share}/stack` on the first run and reuses the
+checkout on later runs. Set `STACK_DIR` to use a different permanent checkout.
+Stack links its skills into `~/.agents/skills` and `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills`
+and reports any conflicting entries. To update the skills, run `git pull --ff-only`
+in the Stack checkout and rerun `./install.sh --apply --only packages` to link
+any new skills.
+
 ## Tailscale
 
 Tailscale uses the `tailscale-app` [Homebrew] cask on macOS and the

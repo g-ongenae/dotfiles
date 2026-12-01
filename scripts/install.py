@@ -574,6 +574,13 @@ class Installer:
             json.dumps({'version': release['version'], 'url': release['url'], 'sha512': digest}, indent=2) + '\n',
         )
 
+    def stack_skills(self):
+        data_dir = Path(self.env.get('XDG_DATA_HOME') or self.home / '.local/share')
+        checkout = Path(self.env.get('STACK_DIR') or data_dir / 'stack').absolute()
+        if not (checkout / '.git').exists():
+            self.run('git', 'clone', 'https://github.com/g-ongenae/stack.git', checkout)
+        self.run('python3', checkout / 'install.py', '--target', 'both')
+
     def vendor_packages(self):
         for entry in self.profile.get('repositories', []):
             url, destination = shlex.split(entry)
@@ -680,6 +687,7 @@ class Installer:
         if getattr(self.args, 'update', False):
             self.run('tldr', '--update')
         self.node()
+        self.stack_skills()
 
     def shell(self):
         self.preflight_shell()
