@@ -25,7 +25,7 @@ have, and what it deliberately leaves alone. For running it, see
 | Component       | macOS                                                         | Fedora                                                  | Debian server                        |
 | --------------- | ------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------ |
 | Browser routing | [Finicky]                                                     | [Switchyard] (Flatpak)                                  | —                                    |
-| Launcher        | [Raycast]                                                     | [Vicinae] (COPR)                                        | —                                    |
+| Launcher        | [Vicinae] (Homebrew)                                          | [Vicinae] (COPR)                                        | —                                    |
 | Browsers        | [LibreWolf], [Firefox], [Zen], [Chrome], [Ungoogled Chromium] | [LibreWolf], [Firefox], [Zen]                           | [Chromium] for headless use          |
 | Editor          | [VS Code]                                                     | [VSCodium]                                              | [Vim]                                |
 | Git GUI         | [GitHub Desktop]                                              | [shiftkey's GitHub Desktop]                             | —                                    |
@@ -33,6 +33,9 @@ have, and what it deliberately leaves alone. For running it, see
 | Agents          | [Claude Code], [Gemini CLI], [Antigravity CLI]                | [Codex], [Claude Code], [Gemini CLI], [Antigravity CLI] | [Codex], [Claude Code], [Gemini CLI] |
 | [Tailscale]     | Standalone desktop app                                        | Official stable RPM repository                          | Official stable APT repository       |
 | [T3 Code]       | npm package                                                   | npm package                                             | upstream AppImage                    |
+
+On macOS, the Brewfile includes Vicinae only on Apple Silicon with macOS 14.4
+or later, per the [Vicinae macOS requirements](https://docs.vicinae.com/install/macos#requirements).
 
 The Fedora Flatpak list also contains [Apostrophe], [Buffer], [Drum Machine],
 [Eloquent], [FocusWriter], [OBS Studio], [Sound Recorder], and [SSH Pilot].
@@ -422,7 +425,6 @@ third-party package source.
 [OBS Studio]: https://github.com/obsproject/obs-studio
 [Proxyman]: https://proxyman.com/
 [Proxyman AppImage]: https://github.com/ProxymanApp/proxyman-windows-linux
-[Raycast]: https://www.raycast.com/
 [shiftkey's GitHub Desktop]: https://github.com/shiftkey/desktop
 [Sound Recorder]: https://gitlab.gnome.org/World/vocalis
 [SSH Pilot]: https://github.com/mfat/sshpilot
