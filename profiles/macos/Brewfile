@@ -67,7 +67,7 @@ brew 'fnm'
 
 # Workstation applications.
 cask 'finicky'
-cask 'raycast'
+cask 'vicinae' if OS.mac? && Hardware::CPU.arm? && MacOS.version >= '14.4'
 cask 'librewolf'
 cask 'firefox'
 cask 'zen'
