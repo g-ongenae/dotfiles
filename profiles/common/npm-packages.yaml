@@ -10,7 +10,6 @@ common:
   - typescript-language-server
   - typescript
 macos:
-  - '@devcontainers/cli'
   - t3
 fedora:
   - t3

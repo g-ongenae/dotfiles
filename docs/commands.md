@@ -72,25 +72,10 @@ because a completion has to be able to see them.
 | `update_repos [-e a,b]` | update every Git repository below the current directory, optionally excluding some                                                                |
 | `update_deps`           | `./install.sh --update`, refreshing this machine's managed packages                                                                               |
 | `t3 …`                  | control a T3 Code service, locally or over SSH — see [t3.md](t3.md)                                                                               |
-| `dev …`                 | Dev Containers, macOS only — see below                                                                                                            |
 | `q`                     | quit the Terminal application, macOS only                                                                                                         |
 
 `nx` must stay a function: nx-completion runs `nx --help` from inside a
 completion function, where aliases are invisible.
-
-### Dev Containers
-
-```bash
-dev build [directory]    # build the workspace's dev container
-dev up    [directory]    # start it
-dev shell [directory]    # open a Zsh shell inside it
-dev ai    [directory]    # run Claude Code inside it
-dev clean [directory]    # remove this workspace's containers
-```
-
-The workspace defaults to the current directory. `clean` targets only containers
-bearing that workspace's Dev Container label, never unrelated containers or
-images.
 
 ### Wake-on-LAN
 
@@ -101,8 +86,8 @@ in [installer.md](installer.md#wake-on-lan).
 
 ## Repository scripts
 
-Run these from the checkout. `t3`, `dev` and `update_repos` above are thin shell
-wrappers around three of them.
+Run these from the checkout. `t3` and `update_repos` above are thin shell
+wrappers around two of them.
 
 | Script                                            | Purpose                                                                 |
 | ------------------------------------------------- | ----------------------------------------------------------------------- |

@@ -81,9 +81,9 @@ The `t3` helper shares a T3 Code service over Tailscale Serve; see
 ## macOS operations tools
 
 macOS additionally installs Google Cloud, Kubernetes, Terraform, Helm,
-Telepresence, minikube, Wireshark, macFUSE, Docker Desktop, Insomnia, Volta, and
-Dev Container CLI tools. Approve applications, system extensions, licenses, and
-any debugger code-signing prompts yourself.
+Telepresence, minikube, Wireshark, macFUSE, Docker Desktop, Insomnia, and Volta.
+Approve applications, system extensions, licenses, and any debugger
+code-signing prompts yourself.
 
 The Brewfile explicitly trusts the Telepresence, HashiCorp, Multi-Gitter and
 MongoDB taps using Homebrew's
