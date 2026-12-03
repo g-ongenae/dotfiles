@@ -27,10 +27,6 @@ alias local_ip='ipconfig getifaddr en0'
 # Listening TCP sockets, the macOS equivalent of Linux's `ss -ltnp`.
 alias rp='lsof -nP -iTCP -sTCP:LISTEN'
 
-# --- Dev Containers ----------------------------------------------------------
-
-dev() { bash "$DOTFILES_DIR/scripts/devcontainer.sh" "$@"; }
-
 # --- Kubernetes --------------------------------------------------------------
 
 # kubectl generates its own completion; Apple's Bash 3.2 cannot load it.

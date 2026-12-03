@@ -45,7 +45,6 @@ scripts/
   t3-service.py              # creates and controls the T3 Code user service
   wakeonlan.py               # re-enables Wake-on-LAN on Debian at boot
   t3.sh                      # T3 Code service control, local or over SSH
-  devcontainer.sh            # the `dev` helper
   update-repos.sh            # the `update_repos` helper
   print-pretty.sh            # colour markup for shell output
   lint.sh                    # shfmt and ShellCheck over every shell file
