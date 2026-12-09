@@ -11,14 +11,14 @@
 # Python files: linting and formatting come from Ruff, configured by `ruff.toml`.
 # It runs through uvx at the version pinned below.
 #
-# Markdown, YAML, JSON and JavaScript: formatting comes from Prettier,
-# configured by `.prettierrc.json` and `.prettierignore`. It runs through npx at
-# the version pinned below, so this repository has no package.json to install.
+# Markdown, YAML, JSON, TOML and JavaScript: formatting comes from Oxfmt,
+# configured by `.oxfmtrc.json`. It runs through npx at the version pinned
+# below, so this repository has no package.json to install.
 
 set -euo pipefail
 
 RUFF_VERSION=0.17.5
-PRETTIER_VERSION=3.10.0
+OXFMT_VERSION=0.79.0
 
 DOTFILES_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DOTFILES_ROOT"
@@ -89,13 +89,14 @@ else
   uvx "ruff@$RUFF_VERSION" check . || status=1
 fi
 
-# Prettier finds its own files, skipping what Git and `.prettierignore` ignore.
+# Oxfmt finds its own files, skipping what Git ignores and what `.oxfmtrc.json`
+# lists in `ignorePatterns`.
 if "$fix"; then
-  echo "==> prettier --write"
-  npx --yes "prettier@$PRETTIER_VERSION" --log-level warn --write .
+  echo "==> oxfmt --write"
+  npx --yes "oxfmt@$OXFMT_VERSION" --write .
 else
-  echo "==> prettier --check"
-  npx --yes "prettier@$PRETTIER_VERSION" --log-level warn --check . || status=1
+  echo "==> oxfmt --check"
+  npx --yes "oxfmt@$OXFMT_VERSION" --check . || status=1
 fi
 
 if [ "$status" -eq 0 ]; then

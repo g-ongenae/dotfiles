@@ -8,7 +8,7 @@ on:
 
 jobs:
   lint:
-    name: shfmt, ShellCheck, Ruff and Prettier
+    name: shfmt, ShellCheck, Ruff and Oxfmt
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
           chmod +x "$HOME/.local/bin/shfmt"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # Ruff runs through uvx and Prettier through npx, at the versions
+      # Ruff runs through uvx and Oxfmt through npx, at the versions
       # `scripts/lint.sh` pins.
       - uses: astral-sh/setup-uv@v6
 
