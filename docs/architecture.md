@@ -147,12 +147,13 @@ characters. `scripts/lint.sh` runs it through `uvx` at a pinned version; every
 profile installs uv. The configuration targets Python 3.9, which is what a
 fresh Mac runs the installer with.
 
-#### Markdown, YAML, JSON and JavaScript
+#### Markdown, YAML, JSON, TOML and JavaScript
 
-[Prettier](https://prettier.io) formats them, configured by `.prettierrc.json`:
-single quotes and lines of up to 120 characters. `scripts/lint.sh` runs it
-through `npx` at a pinned version, so the repository has no `package.json` and
-nothing to install beyond Node.
+[Oxfmt](https://oxc.rs/docs/guide/usage/formatter) formats them, configured by
+`.oxfmtrc.json`: single quotes and lines of up to 120 characters, skipping the
+vendored Zsh plugins. `scripts/lint.sh` runs it through `npx` at a pinned
+version, so the repository has no `package.json` and nothing to install beyond
+Node.
 
 ### Installer
 
