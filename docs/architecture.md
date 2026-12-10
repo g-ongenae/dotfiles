@@ -34,6 +34,7 @@ profiles/
   debian-server/
     packages.yaml
     dotfiles-wakeonlan.service
+    dotfiles-zswap.conf      # zswap settings, applied by systemd-tmpfiles
 shell/
   common/                    # silent environment for Bash and Zsh
   interactive/               # prompt-only integrations and shared aliases
