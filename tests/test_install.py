@@ -230,6 +230,37 @@ class InstallerTests(unittest.TestCase):
             self.install.ensure_identity()
         self.assertFalse(self.install.identity.exists())
 
+    def test_debian_system_moves_tmp_to_disk_and_enables_zswap(self):
+        with (
+            patch.object(self.install, 'run') as run,
+            patch.object(installer, 'tmp_in_memory', return_value=True),
+        ):
+            self.install.debian_system()
+        commands = [call.args for call in run.call_args_list]
+        self.assertIn(('sudo', 'systemctl', 'mask', 'tmp.mount'), commands)
+        self.assertIn(
+            ('sudo', 'systemd-tmpfiles', '--create', '/etc/tmpfiles.d/dotfiles-zswap.conf'),
+            commands,
+        )
+        self.assertEqual(self.install.notices, ['/tmp is still in memory; reboot to move it onto disk.'])
+
+    def test_tmp_in_memory_reads_mount_table(self):
+        mounts = self.home / 'mounts'
+        mounts.write_text('/dev/sda2 / ext4 rw 0 0\ntmpfs /tmp tmpfs rw,size=1957100k 0 0\n')
+        self.assertTrue(installer.tmp_in_memory(mounts))
+        mounts.write_text('/dev/sda2 / ext4 rw 0 0\ntmpfs /run tmpfs rw 0 0\n')
+        self.assertFalse(installer.tmp_in_memory(mounts))
+        self.assertFalse(installer.tmp_in_memory(self.home / 'missing'))
+
+    def test_zswap_settings_enable_zswap_last(self):
+        lines = [
+            line.split()
+            for line in (ROOT / 'profiles/debian-server/dotfiles-zswap.conf').read_text().splitlines()
+            if line and not line.startswith('#')
+        ]
+        self.assertTrue(all(fields[0] == 'w-' and len(fields) == 7 for fields in lines))
+        self.assertEqual(lines[-1][1], '/sys/module/zswap/parameters/enabled')
+
     def test_update_selects_package_apply_mode(self):
         observed = {}
         with (

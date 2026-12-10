@@ -14,6 +14,7 @@ have, and what it deliberately leaves alone. For running it, see
 - [SSH on macOS](#ssh-on-macos)
 - [Headless Chromium on Debian](#headless-chromium-on-debian)
 - [Wake-on-LAN](#wake-on-lan)
+- [Memory and /tmp on builders](#memory-and-tmp-on-builders)
 - [Browser routing on macOS](#browser-routing-on-macos)
 - [Editor and browser extensions](#editor-and-browser-extensions)
 - [Your existing configuration](#your-existing-configuration)
@@ -192,6 +193,38 @@ power while asleep/off. If a network manager later resets the setting, rerun
 `sudo systemctl start dotfiles-wakeonlan.service`.
 
 Fedora installs only the `wol` sender; macOS skips Wake-on-LAN setup.
+
+## Memory and /tmp on builders
+
+Debian 13 mounts `/tmp` as a tmpfs sized to half the RAM. On a small builder,
+agent scratch directories, review checkouts and Node's compile cache fill it
+within days, and whatever sits there also takes RAM or swap. The Debian profile
+masks `tmp.mount`, so from the next boot `/tmp` is a plain directory on the root
+filesystem; `systemd-tmpfiles` still deletes files older than 10 days. The
+installer does not reboot: it prints a note while `/tmp` is still in memory.
+
+It also turns on [zswap], which keeps pages bound for the existing disk swap
+compressed in RAM (`zstd`, at most 20% of RAM) and writes the coldest ones back
+to disk under pressure. Disk swap and hibernation are unchanged.
+`/etc/tmpfiles.d/dotfiles-zswap.conf` applies these settings immediately and at
+every boot.
+
+Check the results with:
+
+```bash
+findmnt /tmp                                # no output, or not tmpfs, after a reboot
+grep -r . /sys/module/zswap/parameters      # enabled=Y, compressor=zstd
+sudo grep -r . /sys/kernel/debug/zswap      # stored_pages, pool_total_size, written_back_pages
+swapon --show; vmstat 5                     # disk swap use and si/so I/O
+```
+
+To roll back, run `sudo systemctl unmask tmp.mount`, delete
+`/etc/tmpfiles.d/dotfiles-zswap.conf`, and reboot.
+
+Fedora Workstation already uses zram swap and keeps `/tmp` in memory; macOS
+manages both itself. Neither is changed.
+
+[zswap]: https://docs.kernel.org/admin-guide/mm/zswap.html
 
 ## Browser routing on macOS
 

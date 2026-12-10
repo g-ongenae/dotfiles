@@ -115,6 +115,15 @@ def detect_profile():
     return None
 
 
+def tmp_in_memory(mounts=Path('/proc/mounts')):
+    """Whether /tmp is currently a tmpfs mount."""
+    try:
+        lines = mounts.read_text().splitlines()
+    except OSError:
+        return False
+    return any(line.split()[1:3] == ['/tmp', 'tmpfs'] for line in lines)
+
+
 def fetch(url):
     if not url.startswith('https://'):
         raise ValueError('Downloads must use HTTPS')
@@ -281,6 +290,7 @@ class Installer:
         self.env['FNM_DIR'] = str(self.home / '.local/share/fnm')
         self.env['PATH'] += os.pathsep + self.env['FNM_DIR']
         self.failures = []
+        self.notices = []
 
     def run(self, *argv, cwd=None, capture=False, env=None):
         argv = [str(x) for x in argv]
@@ -598,6 +608,41 @@ class Installer:
         for service in self.profile.get('services', []):
             self.sudo('systemctl', 'enable', '--now', service)
 
+    def debian_system(self):
+        """System services and memory settings for the Debian builder."""
+        self.sudo(
+            'install',
+            '-D',
+            '-m',
+            '755',
+            ROOT / 'scripts/wakeonlan.py',
+            '/usr/local/libexec/dotfiles-wakeonlan.py',
+        )
+        self.sudo(
+            'install',
+            '-m',
+            '644',
+            ROOT / 'profiles/debian-server/dotfiles-wakeonlan.service',
+            '/etc/systemd/system/dotfiles-wakeonlan.service',
+        )
+        self.sudo('systemctl', 'daemon-reload')
+        self.sudo('systemctl', 'enable', '--now', 'dotfiles-wakeonlan.service')
+        # Debian 13 mounts /tmp as a tmpfs of half the RAM, which agents and
+        # build caches fill within days. Masking the unit leaves /tmp on the
+        # root filesystem from the next boot; the 10-day cleanup still applies.
+        self.sudo('systemctl', 'mask', 'tmp.mount')
+        if tmp_in_memory():
+            self.notices.append('/tmp is still in memory; reboot to move it onto disk.')
+        # zswap in front of the existing disk swap; applied now and at every boot.
+        self.sudo(
+            'install',
+            '-m',
+            '644',
+            ROOT / 'profiles/debian-server/dotfiles-zswap.conf',
+            '/etc/tmpfiles.d/dotfiles-zswap.conf',
+        )
+        self.sudo('systemd-tmpfiles', '--create', '/etc/tmpfiles.d/dotfiles-zswap.conf')
+
     def packages(self):
         if self.args.profile == 'macos':
             brew = shutil.which('brew')
@@ -637,23 +682,7 @@ class Installer:
             self.sudo(manager, 'update' if manager == 'apt-get' else 'makecache')
             self.sudo(manager, 'install', '-y', *self.profile['native'])
             if self.args.profile == 'debian-server':
-                self.sudo(
-                    'install',
-                    '-D',
-                    '-m',
-                    '755',
-                    ROOT / 'scripts/wakeonlan.py',
-                    '/usr/local/libexec/dotfiles-wakeonlan.py',
-                )
-                self.sudo(
-                    'install',
-                    '-m',
-                    '644',
-                    ROOT / 'profiles/debian-server/dotfiles-wakeonlan.service',
-                    '/etc/systemd/system/dotfiles-wakeonlan.service',
-                )
-                self.sudo('systemctl', 'daemon-reload')
-                self.sudo('systemctl', 'enable', '--now', 'dotfiles-wakeonlan.service')
+                self.debian_system()
             self.vendor_packages()
             for spec in self.common['linux-releases']:
                 self.release(spec)
@@ -1008,6 +1037,8 @@ class Installer:
             print('Note: ' + note)
         for step in self.args.only:
             getattr(self, step)()
+        for notice in self.notices:
+            print('Note: ' + notice)
         for failure in self.failures:
             print('ACTION REQUIRED: ' + failure, file=sys.stderr)
         if self.failures and self.args.apply:
