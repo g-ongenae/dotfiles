@@ -1,6 +1,8 @@
 # Native baseline and prerequisites for building latest stable Git.
 native:
   - ca-certificates
+  # NTP client: keeps the clock right for TLS when the RTC is unreliable.
+  - systemd-timesyncd
   - git
   - git-lfs
   - git-delta
@@ -72,6 +74,7 @@ repositories:
 vendor-packages:
   - tailscale
 services:
+  - systemd-timesyncd
   - tailscaled
 notes:
   - 'The existing sshd configuration is preserved.'

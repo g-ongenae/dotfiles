@@ -15,6 +15,7 @@ have, and what it deliberately leaves alone. For running it, see
 - [Headless Chromium on Debian](#headless-chromium-on-debian)
 - [Wake-on-LAN](#wake-on-lan)
 - [Memory and /tmp on builders](#memory-and-tmp-on-builders)
+- [Sleep on builders](#sleep-on-builders)
 - [Browser routing on macOS](#browser-routing-on-macos)
 - [Editor and browser extensions](#editor-and-browser-extensions)
 - [Your existing configuration](#your-existing-configuration)
@@ -225,6 +226,17 @@ Fedora Workstation already uses zram swap and keeps `/tmp` in memory; macOS
 manages both itself. Neither is changed.
 
 [zswap]: https://docs.kernel.org/admin-guide/mm/zswap.html
+
+## Sleep on builders
+
+A Debian builder must stay reachable over SSH, Tailscale and T3 Connect, so the
+profile stops it from sleeping. It masks `sleep.target`, `suspend.target`,
+`hibernate.target` and `hybrid-sleep.target`, and installs
+`/etc/systemd/logind.conf.d/dotfiles-no-sleep.conf`, which ignores idle time
+and the suspend and hibernate keys. `t3 connect nosleep` is not enough there:
+polkit refuses a sleep inhibitor to a user service with no active session.
+
+To roll back, unmask those four targets and delete the logind file.
 
 ## Browser routing on macOS
 
