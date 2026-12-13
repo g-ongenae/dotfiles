@@ -19,6 +19,16 @@ run_as_root() {
   fi
 }
 
+# A clock behind this checkout's last commit is certainly wrong, for instance
+# after a dead CMOS battery. TLS then rejects every certificate as not yet
+# valid, and apt, git and the downloads below fail with confusing errors.
+COMMIT_TIME="$(git -C "$DOTFILES_ROOT" log -1 --format=%ct 2> /dev/null || true)"
+if [ -n "$COMMIT_TIME" ] && [ "$(date +%s)" -lt "$COMMIT_TIME" ]; then
+  echo "The system clock ($(date -u '+%Y-%m-%d %H:%M UTC')) is behind this checkout's last commit." >&2
+  echo "Set it first, for example: sudo date -u -s 'YYYY-MM-DD HH:MM:SS'" >&2
+  exit 1
+fi
+
 if ! command -v python3 > /dev/null 2>&1; then
   case "$(uname -s)" in
 
