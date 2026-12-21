@@ -711,7 +711,7 @@ class Installer:
                     'https://flathub.org/repo/flathub.flatpakrepo',
                 )
                 self.run('flatpak', 'install', '--user', '--noninteractive', '-y', 'flathub', *self.profile['flatpak'])
-        for tool in self.common['uv']:
+        for tool in self.common['uv'] + self.profile.get('uv', []):
             self.run('uv', 'tool', 'install', '--upgrade', tool)
         if getattr(self.args, 'update', False):
             self.run('tldr', '--update')
