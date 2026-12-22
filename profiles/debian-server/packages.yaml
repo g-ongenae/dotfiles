@@ -64,6 +64,8 @@ native:
   - bsdextrautils
   - chromium
   - libfuse2t64
+uv:
+  - mitmproxy
 binary-releases:
   - pingdotgg/t3code t3-code T3-Code-x86_64.AppImage
 repositories:

@@ -13,6 +13,7 @@ have, and what it deliberately leaves alone. For running it, see
 - [Node, fnm and pnpm](#node-fnm-and-pnpm)
 - [SSH on macOS](#ssh-on-macos)
 - [Headless Chromium on Debian](#headless-chromium-on-debian)
+- [mitmproxy on Debian](#mitmproxy-on-debian)
 - [Wake-on-LAN](#wake-on-lan)
 - [Memory and /tmp on builders](#memory-and-tmp-on-builders)
 - [Browser routing on macOS](#browser-routing-on-macos)
@@ -173,6 +174,20 @@ server profile exports that variable.
 For project imports, install `puppeteer-core` in that project: Node does not
 resolve global npm packages as project dependencies. Run as a non-root user; the
 installer does not disable Chromium's sandbox.
+
+## mitmproxy on Debian
+
+The Debian server packages step installs mitmproxy in an isolated uv tool
+environment. Rerunning the packages step lets uv upgrade the installed tool.
+Starting capture and trusting the mitmproxy CA in Chromium are separate opt-in
+steps. Provisioning only manages the tool and leaves existing captures in place.
+
+The Index and Stack integrations use this local capture interface:
+
+- Regular HTTP proxy at `127.0.0.1:8080` while capture is running.
+- Per-user systemd unit named `mitmproxy-capture.service`.
+- Native mitmproxy capture files at `${XDG_STATE_HOME:-$HOME/.local/state}/mitmproxy/traffic-*.mitm`.
+  Each capture session uses a fresh filename to preserve previous captures.
 
 ## Wake-on-LAN
 
