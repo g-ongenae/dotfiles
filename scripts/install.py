@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILES = ('macos', 'fedora', 'debian-server')
+SLEEP_TARGETS = ('sleep.target', 'suspend.target', 'hibernate.target', 'hybrid-sleep.target')
 STEPS = ('packages', 'shell', 'extensions', 'browsers')
 APPLICATIONS = Path('/Applications')
 FIREFOX_APP = APPLICATIONS / 'Firefox.app'
@@ -642,6 +643,18 @@ class Installer:
             '/etc/tmpfiles.d/dotfiles-zswap.conf',
         )
         self.sudo('systemd-tmpfiles', '--create', '/etc/tmpfiles.d/dotfiles-zswap.conf')
+        # A builder must stay reachable over SSH, Tailscale and T3 Connect. A
+        # user service cannot hold a sleep inhibitor without an active session,
+        # so prevent sleep outright instead.
+        self.sudo(
+            'install',
+            '-D',
+            '-m',
+            '644',
+            ROOT / 'profiles/debian-server/dotfiles-no-sleep.conf',
+            '/etc/systemd/logind.conf.d/dotfiles-no-sleep.conf',
+        )
+        self.sudo('systemctl', 'mask', *SLEEP_TARGETS)
 
     def packages(self):
         if self.args.profile == 'macos':

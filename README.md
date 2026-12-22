@@ -22,6 +22,10 @@ Documents directory.
 - Homebrew and the Xcode command-line tools on macOS.
 - Python 3. If it is missing, `install.sh` installs it with Homebrew, dnf or apt.
 - sudo, for Linux package installation. Run as your normal user, not root.
+- A correct system clock. If `apt-get update` on a fresh Debian fails with
+  `certificate verify failed`, check `date`: set it with
+  `sudo date -u -s 'YYYY-MM-DD HH:MM:SS'`, then install `git`. The Debian
+  profile installs and enables `systemd-timesyncd` to keep it right afterwards.
 
 **Commands**
 

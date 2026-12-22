@@ -239,6 +239,10 @@ class InstallerTests(unittest.TestCase):
         commands = [call.args for call in run.call_args_list]
         self.assertIn(('sudo', 'systemctl', 'mask', 'tmp.mount'), commands)
         self.assertIn(
+            ('sudo', 'systemctl', 'mask', 'sleep.target', 'suspend.target', 'hibernate.target', 'hybrid-sleep.target'),
+            commands,
+        )
+        self.assertIn(
             ('sudo', 'systemd-tmpfiles', '--create', '/etc/tmpfiles.d/dotfiles-zswap.conf'),
             commands,
         )

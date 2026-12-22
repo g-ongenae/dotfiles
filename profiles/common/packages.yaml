@@ -6,7 +6,7 @@ linux-releases:
   - starship/starship starship starship-{arch}-unknown-linux-musl.tar.gz
   - atuinsh/atuin atuin atuin-{arch}-unknown-linux-musl.tar.gz
   - eza-community/eza eza eza_{arch}-unknown-linux-gnu.tar.gz
-  - Wilfred/difftastic difft difft-{arch}-unknown-linux-gnu.tar.gz
+  - Wilfred/difftastic difft difft-*-{arch}-unknown-linux-gnu.tar.gz
   - skim-rs/skim sk skim-{arch}-unknown-linux-musl.tar.xz
   - ajeetdsouza/zoxide zoxide zoxide-*-{arch}-unknown-linux-musl.tar.gz
   - Schniz/fnm fnm fnm-{fnm}.zip
