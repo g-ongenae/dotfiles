@@ -18,7 +18,7 @@
 set -euo pipefail
 
 RUFF_VERSION=0.17.5
-OXFMT_VERSION=0.79.0
+OXFMT_VERSION=0.84.0
 
 DOTFILES_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DOTFILES_ROOT"
